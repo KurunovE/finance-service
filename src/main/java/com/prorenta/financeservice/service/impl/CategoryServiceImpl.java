@@ -93,6 +93,8 @@ public class CategoryServiceImpl implements CategoryService {
 
         List<Category> categories = categoryRepository.findAllDeletedByUserId(userId);
 
+        log.debug("Удаленные категории успешно найдены: count={}, userId={}", categories.size(), userId);
+
         return GetAllCategoriesResponseDto.builder()
                 .categories(categories.stream()
                         .map(categoryMapper::mapCategoryToCategoryResponseDto)
