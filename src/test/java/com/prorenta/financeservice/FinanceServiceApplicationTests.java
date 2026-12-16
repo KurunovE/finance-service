@@ -15,10 +15,6 @@ class FinanceServiceApplicationTests {
     @Test
     @DisplayName("Контекст приложения загружается")
     void contextLoads() {
-        // Given: конфигурация приложения и тестовый профиль заданы аннотациями
 
-        // When: Spring загружает контекст перед вызовом теста
-
-        // Then: контекст загружен без ошибок
     }
 }

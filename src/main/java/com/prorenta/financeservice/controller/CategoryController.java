@@ -87,6 +87,18 @@ public interface CategoryController {
     })
     ResponseEntity<GetAllCategoriesResponseDto> getCategories();
 
+    @GetMapping("/deleted")
+    @Operation(summary = "Получение удаленных категорий пользователя")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Успешное получение удаленных категорий",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = GetAllCategoriesResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = "Ошибка в запросе",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorDto.class)))
+    })
+    ResponseEntity<GetAllCategoriesResponseDto> getDeletedCategories();
+
     @DeleteMapping("/{categoryId}")
     @Operation(summary = "Удаление категории")
     @ApiResponses({
@@ -106,4 +118,17 @@ public interface CategoryController {
     ResponseEntity<Void> softRemoveCategory(
             @PathVariable UUID categoryId
     );
+
+    @PutMapping("/{categoryId}/restore")
+    @Operation(summary = "Восстановление удаленной категории")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Категория успешно восстановлена"),
+            @ApiResponse(responseCode = "404", description = "Удаленная категория не найдена",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorDto.class))),
+            @ApiResponse(responseCode = "409", description = "У пользователя уже есть категория с таким именем",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorDto.class)))
+    })
+    ResponseEntity<Void> restoreCategory(@PathVariable UUID categoryId);
 }

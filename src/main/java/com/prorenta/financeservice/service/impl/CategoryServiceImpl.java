@@ -1,6 +1,7 @@
 package com.prorenta.financeservice.service.impl;
 
 import com.prorenta.financeservice.exception.CategoryNotFoundException;
+import com.prorenta.financeservice.exception.CategoryAlreadyExistsException;
 import com.prorenta.financeservice.exception.LimitExceededException;
 import com.prorenta.financeservice.mapper.CategoryMapper;
 import com.prorenta.financeservice.model.dto.CategoryResponseDto;
@@ -84,6 +85,22 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public GetAllCategoriesResponseDto getCurrentUserDeletedCategories() {
+        UUID userId = currentUserProvider.getCurrentUserId();
+
+        log.debug("Получение списка удаленных категорий: userId={}", userId);
+
+        List<Category> categories = categoryRepository.findAllDeletedByUserId(userId);
+
+        return GetAllCategoriesResponseDto.builder()
+                .categories(categories.stream()
+                        .map(categoryMapper::mapCategoryToCategoryResponseDto)
+                        .toList())
+                .build();
+    }
+
+    @Override
     @Transactional
     public void softRemoveCategory(UUID categoryId) {
         UUID userId = currentUserProvider.getCurrentUserId();
@@ -95,5 +112,24 @@ public class CategoryServiceImpl implements CategoryService {
         }
 
         log.info("Успешное удаление категории: categoryId={}, userId={}", categoryId, userId);
+    }
+
+    @Override
+    @Transactional
+    public void restoreCategory(UUID categoryId) {
+        UUID userId = currentUserProvider.getCurrentUserId();
+
+        log.debug("Восстановление категории: categoryId={}, userId={}", categoryId, userId);
+
+        Category category = categoryRepository.findByIdAndUserIdAndIsDeletedTrue(categoryId, userId)
+                .orElseThrow(() -> new CategoryNotFoundException("Удаленная категория с id=" + categoryId + " не найдена"));
+
+        if (categoryRepository.existsByUserIdAndNameAndIsDeletedFalse(userId, category.getName())) {
+            throw new CategoryAlreadyExistsException("У пользователя уже есть активная категория с именем " + category.getName());
+        }
+
+        categoryRepository.restoreCategoryById(categoryId, userId);
+
+        log.info("Категория успешно восстановлена: categoryId={}, userId={}", categoryId, userId);
     }
 }

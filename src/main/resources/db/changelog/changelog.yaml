@@ -18,15 +18,6 @@ databaseChangeLog:
         endDelimiter: ;
 
   - changeSet:
-      id: 26_07_06_v1_create_table_accounts.sql
-      author: Egor Kurunov
-      sqlFile:
-        path: dbscripts/26_07_06_v1_create_table_accounts.sql
-        relativeToChangelogFile: true
-        splitStatements: true
-        endDelimiter: ;
-
-  - changeSet:
       id: 26_07_06_v1_create_table_transactions.sql
       author: Egor Kurunov
       sqlFile:

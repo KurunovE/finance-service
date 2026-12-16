@@ -41,10 +41,26 @@ public class CategoryControllerImpl implements CategoryController {
     }
 
     @Override
+    public ResponseEntity<GetAllCategoriesResponseDto> getDeletedCategories() {
+        log.debug("Запрос на получение удаленных категорий: userId={}", currentUserProvider.getCurrentUserId());
+
+        return ResponseEntity.ok(categoryService.getCurrentUserDeletedCategories());
+    }
+
+    @Override
     public ResponseEntity<Void> softRemoveCategory(UUID categoryId) {
         log.debug("Запрос на удаление категории: userId={}, categoryId={}",
                 currentUserProvider.getCurrentUserId(), categoryId);
         categoryService.softRemoveCategory(categoryId);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> restoreCategory(UUID categoryId) {
+        log.debug("Запрос на восстановление категории: userId={}, categoryId={}",
+                currentUserProvider.getCurrentUserId(), categoryId);
+        categoryService.restoreCategory(categoryId);
 
         return ResponseEntity.noContent().build();
     }

@@ -35,6 +35,31 @@ public interface CategoryRepository extends JpaRepository<Category, UUID> {
             """)
     List<Category> findAllByUserId(@Param("userId") UUID userId);
 
+    @Query("""
+            SELECT c
+            FROM Category c
+            WHERE c.userId = :userId
+                AND c.isDeleted = true
+            """)
+    List<Category> findAllDeletedByUserId(@Param("userId") UUID userId);
+
+    boolean existsByUserIdAndNameAndIsDeletedFalse(UUID userId, String name);
+
+    Optional<Category> findByIdAndUserIdAndIsDeletedTrue(UUID id, UUID userId);
+
+    @Modifying
+    @Query("""
+            UPDATE Category c
+            SET c.isDeleted = false
+            WHERE c.id = :categoryId
+                AND c.userId = :userId
+                AND c.isDeleted = true
+            """)
+    int restoreCategoryById(
+            @Param("categoryId") UUID categoryId,
+            @Param("userId") UUID userId
+    );
+
     @Modifying
     @Query("""
             UPDATE Category c

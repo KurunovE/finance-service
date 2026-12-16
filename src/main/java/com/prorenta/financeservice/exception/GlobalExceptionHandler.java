@@ -29,6 +29,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             CategoryNotFoundException.class,
             CurrencyNotFoundException.class,
+            DepositNotFoundException.class,
             TransactionNotFoundException.class,
             FeignException.NotFound.class,
             UserNotFoundException.class,
@@ -44,6 +45,19 @@ public class GlobalExceptionHandler {
                 .build();
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorDto);
+    }
+
+    @ExceptionHandler(CategoryAlreadyExistsException.class)
+    public ResponseEntity<ErrorDto> handleCategoryAlreadyExistsException(CategoryAlreadyExistsException ex) {
+        log.warn("Категория уже существует: {}", ex.getMessage());
+
+        ErrorDto errorDto = ErrorDto.builder()
+                .status(HttpStatus.CONFLICT)
+                .message(ex.getMessage())
+                .zonedDateTime(ZonedDateTime.now())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorDto);
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
