@@ -9,7 +9,6 @@ import com.prorenta.financeservice.repository.CurrencyRepository;
 import com.prorenta.financeservice.service.CurrencyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +25,6 @@ public class CurrencyServiceImpl implements CurrencyService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "currency_entity_by_id", key = "#id")
     public Currency findById(UUID id) {
         log.debug("Поиск валюты: currencyId={}", id);
 
@@ -37,7 +35,6 @@ public class CurrencyServiceImpl implements CurrencyService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "currency_dto_by_id", key = "#currencyId")
     public CurrencyResponseDto getCurrency(UUID currencyId) {
         log.debug("Получение валюты: currencyId={}", currencyId);
 
@@ -52,7 +49,6 @@ public class CurrencyServiceImpl implements CurrencyService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "all_currencies")
     public ListCurrenciesResponseDto getCurrencies() {
         log.debug("Получение списка всех валют");
 
@@ -71,7 +67,6 @@ public class CurrencyServiceImpl implements CurrencyService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "currencies_by_code", key = "#code")
     public Currency findByCode(String code) {
         log.debug("Поиск валюты: code={}", code);
 
