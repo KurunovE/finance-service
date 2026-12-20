@@ -6,9 +6,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-/** Заглушка для локальной разработки: все запросы относятся к одному пользователю. */
+/** Заглушка для локальной разработки и отдельного запуска синхронизации. */
 @Component
-@Profile("local & !prod")
+@Profile("local | sync | prod")
 public class LocalCurrentUserProvider implements CurrentUserProvider {
 
     private final UUID userId;
