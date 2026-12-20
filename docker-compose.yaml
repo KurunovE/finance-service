@@ -23,13 +23,13 @@ services:
     # image: ghcr.io/kurunove/
     build:
       dockerfile: Dockerfile
-    container_name: finance
+    container_name: prorenta-finance-service
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      SPRING_PROFILES_ACTIVE: local
+      SPRING_PROFILES_ACTIVE: prod
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/finance_db
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: admin_password_1
