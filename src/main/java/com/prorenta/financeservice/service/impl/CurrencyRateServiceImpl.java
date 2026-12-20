@@ -1,6 +1,5 @@
 package com.prorenta.financeservice.service.impl;
 
-import com.prorenta.financeservice.exception.CurrencyNotFoundException;
 import com.prorenta.financeservice.exception.LimitExceededException;
 import com.prorenta.financeservice.integration.CbrFeignClient;
 import com.prorenta.financeservice.model.dto.CurrencyRateDto;
@@ -9,6 +8,7 @@ import com.prorenta.financeservice.model.dto.ValCursResponseDto;
 import com.prorenta.financeservice.model.entity.Currency;
 import com.prorenta.financeservice.model.entity.CurrencyRate;
 import com.prorenta.financeservice.repository.CurrencyRateRepository;
+import com.prorenta.financeservice.repository.CurrencyRepository;
 import com.prorenta.financeservice.service.CurrencyRateService;
 import com.prorenta.financeservice.service.CurrencyService;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +34,7 @@ public class CurrencyRateServiceImpl implements CurrencyRateService {
     private final CbrFeignClient cbrFeignClient;
     private final CurrencyService currencyService;
     private final CurrencyRateRepository currencyRateRepository;
+    private final CurrencyRepository currencyRepository;
 
     @Override
     @Transactional
@@ -50,21 +51,24 @@ public class CurrencyRateServiceImpl implements CurrencyRateService {
                 for (ValCursResponseDto.Valute valute : response.currencies()) {
                     String code = valute.charCode();
 
-                    try {
-                        Currency currency = currencyService.findByCode(code);
-                        UUID currencyId = currency.getId();
+                    Currency currency = currencyRepository.findByCode(code).orElse(null);
+                    if (currency == null) {
+                        log.trace("Валюта {} пропущена, так как отсутствует в справочнике", code);
+                        continue;
+                    }
+                    UUID currencyId = currency.getId();
 
-                        String normalizedValue = valute.value().replace(",", ".");
-                        BigDecimal rate = new BigDecimal(normalizedValue);
-                        Integer nominal = valute.nominal();
+                    String normalizedValue = valute.value().replace(",", ".");
+                    BigDecimal rate = new BigDecimal(normalizedValue);
+                    Integer nominal = valute.nominal();
 
-                        if (nominal == null || nominal <= 0) {
-                            throw new IllegalArgumentException("Некорректный номинал валюты " + code);
-                        }
+                    if (nominal == null || nominal <= 0) {
+                        throw new IllegalArgumentException("Некорректный номинал валюты " + code);
+                    }
 
-                        log.debug("Обработка курса: {} {} = {} RUB, дата={}", nominal, code, rate, rateDate);
+                    log.debug("Обработка курса: {} {} = {} RUB, дата={}", nominal, code, rate, rateDate);
 
-                        CurrencyRate currencyRate = currencyRateRepository
+                    CurrencyRate currencyRate = currencyRateRepository
                                 .findByCurrencyIdAndRateDate(currencyId, rateDate)
                                 .orElseGet(
                                         () -> CurrencyRate.builder()
@@ -73,15 +77,11 @@ public class CurrencyRateServiceImpl implements CurrencyRateService {
                                                 .build()
                                 );
 
-                        currencyRate.setRate(rate);
-                        currencyRate.setNominal(nominal);
-                        currencyRateRepository.save(currencyRate);
+                    currencyRate.setRate(rate);
+                    currencyRate.setNominal(nominal);
+                    currencyRateRepository.save(currencyRate);
 
-                        updatedCount++;
-
-                    } catch (CurrencyNotFoundException ex) {
-                        log.trace("Валюта {} пропущена, так как отсутствует в справочнике", code);
-                    }
+                    updatedCount++;
                 }
 
                 log.info("Успешно агрегировано и сохранено {} курсов валют", updatedCount);

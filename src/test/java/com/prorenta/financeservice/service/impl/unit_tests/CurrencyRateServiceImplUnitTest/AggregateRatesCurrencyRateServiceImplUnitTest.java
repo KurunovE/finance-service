@@ -1,11 +1,11 @@
 package com.prorenta.financeservice.service.impl.unit_tests.CurrencyRateServiceImplUnitTest;
 
-import com.prorenta.financeservice.exception.CurrencyNotFoundException;
 import com.prorenta.financeservice.integration.CbrFeignClient;
 import com.prorenta.financeservice.model.dto.ValCursResponseDto;
 import com.prorenta.financeservice.model.entity.Currency;
 import com.prorenta.financeservice.model.entity.CurrencyRate;
 import com.prorenta.financeservice.repository.CurrencyRateRepository;
+import com.prorenta.financeservice.repository.CurrencyRepository;
 import com.prorenta.financeservice.service.CurrencyRateService;
 import com.prorenta.financeservice.service.CurrencyService;
 import com.prorenta.financeservice.service.impl.CurrencyRateServiceImpl;
@@ -49,6 +49,9 @@ public class AggregateRatesCurrencyRateServiceImplUnitTest {
     @MockitoBean
     private CurrencyRateRepository currencyRateRepository;
 
+    @MockitoBean
+    private CurrencyRepository currencyRepository;
+
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {"31.02.2026", "2026-09-01"})
@@ -78,8 +81,8 @@ public class AggregateRatesCurrencyRateServiceImplUnitTest {
                 .currencies(List.of(ValCursResponseDto.Valute.builder()
                         .charCode("USD").nominal(nominal).value("89,5012").build()))
                 .build());
-        Mockito.when(currencyService.findByCode("USD"))
-                .thenReturn(Currency.builder().id(UUID.randomUUID()).code("USD").build());
+        Mockito.when(currencyRepository.findByCode("USD"))
+                .thenReturn(Optional.of(Currency.builder().id(UUID.randomUUID()).code("USD").build()));
 
         // When
         currencyRateService.aggregateRates();
@@ -107,8 +110,8 @@ public class AggregateRatesCurrencyRateServiceImplUnitTest {
 
         Mockito.when(cbrFeignClient.getDailyRates(null))
                 .thenReturn(responseDto);
-        Mockito.when(currencyService.findByCode("USD"))
-                .thenReturn(usdCurrency);
+        Mockito.when(currencyRepository.findByCode("USD"))
+                .thenReturn(Optional.of(usdCurrency));
         Mockito.when(currencyRateRepository.findByCurrencyIdAndRateDate(Mockito.eq(usdId), Mockito.eq(LocalDate.of(2026, 9, 1))))
                 .thenReturn(Optional.empty());
 
@@ -152,8 +155,8 @@ public class AggregateRatesCurrencyRateServiceImplUnitTest {
 
         Mockito.when(cbrFeignClient.getDailyRates(null))
                 .thenReturn(responseDto);
-        Mockito.when(currencyService.findByCode("USD"))
-                .thenReturn(usdCurrency);
+        Mockito.when(currencyRepository.findByCode("USD"))
+                .thenReturn(Optional.of(usdCurrency));
         Mockito.when(currencyRateRepository.findByCurrencyIdAndRateDate(Mockito.eq(usdId), Mockito.eq(LocalDate.of(2026, 9, 1))))
                 .thenReturn(Optional.of(existingRate));
 
@@ -193,10 +196,10 @@ public class AggregateRatesCurrencyRateServiceImplUnitTest {
 
         Mockito.when(cbrFeignClient.getDailyRates(null))
                 .thenReturn(responseDto);
-        Mockito.when(currencyService.findByCode("XYZ"))
-                .thenThrow(new CurrencyNotFoundException("Валюта с кодом=XYZ не найдена"));
-        Mockito.when(currencyService.findByCode("EUR"))
-                .thenReturn(eurCurrency);
+        Mockito.when(currencyRepository.findByCode("XYZ"))
+                .thenReturn(Optional.empty());
+        Mockito.when(currencyRepository.findByCode("EUR"))
+                .thenReturn(Optional.of(eurCurrency));
         Mockito.when(currencyRateRepository.findByCurrencyIdAndRateDate(Mockito.eq(eurId), Mockito.eq(LocalDate.of(2026, 9, 1))))
                 .thenReturn(Optional.empty());
 
@@ -223,7 +226,7 @@ public class AggregateRatesCurrencyRateServiceImplUnitTest {
         currencyRateService.aggregateRates();
 
         // Then
-        Mockito.verifyNoInteractions(currencyService);
+        Mockito.verifyNoInteractions(currencyRepository);
         Mockito.verifyNoInteractions(currencyRateRepository);
     }
 
@@ -238,7 +241,7 @@ public class AggregateRatesCurrencyRateServiceImplUnitTest {
         Assertions.assertDoesNotThrow(() -> currencyRateService.aggregateRates());
 
         // Then
-        Mockito.verifyNoInteractions(currencyService);
+        Mockito.verifyNoInteractions(currencyRepository);
         Mockito.verifyNoInteractions(currencyRateRepository);
     }
 }
